@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento Escolar</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Gerenciamento Escolar</h1>
+            <p>Sistema para gerenciar estudantes, professores, disciplinas e matrículas</p>
+            <p id="statusConexao" style="font-size: 0.9em; margin-top: 10px; opacity: 0.9;">🔄 Conectando...</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="setSection('estudantes')">Estudantes</button>
+            <button class="nav-tab" onclick="setSection('professores')">Professores</button>
+            <button class="nav-tab" onclick="setSection('disciplinas')">Disciplinas</button>
+            <button class="nav-tab" onclick="setSection('matriculas')">Matrículas</button>
+        </div>
+
+        <div class="content">
+            <!-- ESTUDANTES -->
+            <div id="estudantes" class="section active">
+                <h2 class="section-title">👨‍🎓 Gerenciar Estudantes</h2>
+                <div id="estudantesMsg" class="message"></div>
+
+                <div class="form-container">
+                    <h3>Novo Estudante</h3>
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="estudNome" placeholder="Digite o nome do estudante">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="estudEmail" placeholder="Digite o email">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Idade (opcional)</label>
+                            <input type="number" id="estudIdade" placeholder="Ex: 18">
+                        </div>
+                        <div class="form-group">
+                            <label>Endereço (opcional)</label>
+                            <input type="text" id="estudEndereco" placeholder="Ex: Rua A, 123">
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="criarEstudante()">Criar Estudante</button>
+                </div>
+
+                <div class="list-container" id="estudantesList"></div>
+            </div>
+
+            <!-- PROFESSORES -->
+            <div id="professores" class="section">
+                <h2 class="section-title">👨‍🏫 Gerenciar Professores</h2>
+                <div id="professoresMsg" class="message"></div>
+
+                <div class="form-container">
+                    <h3>Novo Professor</h3>
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="profNome" placeholder="Digite o nome do professor">
+                    </div>
+                    <button class="btn-primary" onclick="criarProfessor()">Criar Professor</button>
+                </div>
+
+                <div class="list-container" id="professoresList"></div>
+            </div>
+
+            <!-- DISCIPLINAS -->
+            <div id="disciplinas" class="section">
+                <h2 class="section-title">📖 Gerenciar Disciplinas</h2>
+                <div id="disciplinasMsg" class="message"></div>
+
+                <div class="form-container">
+                    <h3>Nova Disciplina</h3>
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="discNome" placeholder="Digite o nome da disciplina">
+                    </div>
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="discDescricao" placeholder="Digite a descrição" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Professor</label>
+                        <select id="discProfessor">
+                            <option value="">Carregando professores...</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="criarDisciplina()">Criar Disciplina</button>
+                </div>
+
+                <div class="list-container" id="disciplinasList"></div>
+            </div>
+
+            <!-- MATRÍCULAS -->
+            <div id="matriculas" class="section">
+                <h2 class="section-title">📝 Gerenciar Matrículas</h2>
+                <div id="matriculasMsg" class="message"></div>
+
+                <div class="form-container">
+                    <h3>Nova Matrícula</h3>
+                    <div class="form-group">
+                        <label>Estudante</label>
+                        <select id="matEstudante">
+                            <option value="">Carregando estudantes...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Disciplina</label>
+                        <select id="matDisciplina">
+                            <option value="">Carregando disciplinas...</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="criarMatricula()">Matricular</button>
+                </div>
+
+                <div class="list-container" id="matriculasList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2>Editar</h2>
+            <div id="editForm"></div>
+            <div class="button-group">
+                <button class="btn-success" onclick="salvarEdicao()">Salvar</button>
+                <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
