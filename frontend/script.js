@@ -7,6 +7,12 @@ function esc(valor) {
     }[c]));
 }
 
+// A API manda texto nos erros comuns e uma lista nos erros de validação
+function textoErro(detalhe, padrao) {
+    if (Array.isArray(detalhe)) return 'Dados inválidos, confira os campos';
+    return detalhe || padrao;
+}
+
 // Prepara um texto para ser usado como argumento dentro de um onclick
 function arg(valor) {
     return esc(JSON.stringify(valor ?? ''));
@@ -17,6 +23,7 @@ let edicaoAtual = null;
 // Verificar conexão com API ao carregar página
 document.addEventListener('DOMContentLoaded', async () => {
     await verificarConexao();
+    await carregarEstudantes();
 });
 
 // Função para verificar conexão
@@ -31,7 +38,7 @@ async function verificarConexao() {
             throw new Error(`HTTP ${res.status}`);
         }
     } catch (error) {
-        document.getElementById('statusConexao').textContent = '❌ Erro de conexão com API';
+        document.getElementById('statusConexao').textContent = '❌ API fora do ar: inicie o uvicorn na pasta backend e atualize a página (F5)';
         document.getElementById('statusConexao').style.color = '#dc3545';
         console.error('❌ Erro ao conectar com API:', error);
     }
@@ -103,7 +110,7 @@ async function criarEstudante() {
             carregarEstudantes();
             carregarEstudantesSelect();
         } else {
-            mostrarMensagem('estudantesMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('estudantesMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar estudante:', error);
@@ -181,7 +188,7 @@ async function deletarEstudante(id) {
             carregarEstudantesSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('estudantesMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('estudantesMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar estudante:', error);
@@ -228,7 +235,7 @@ async function criarProfessor() {
             carregarProfessores();
             carregarProfessoresSelect();
         } else {
-            mostrarMensagem('professoresMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('professoresMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar professor:', error);
@@ -290,7 +297,7 @@ async function deletarProfessor(id) {
             carregarProfessoresSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('professoresMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('professoresMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar professor:', error);
@@ -345,7 +352,7 @@ async function criarDisciplina() {
             carregarDisciplinas();
             carregarDisciplinasSelect();
         } else {
-            mostrarMensagem('disciplinasMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('disciplinasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar disciplina:', error);
@@ -430,7 +437,7 @@ async function deletarDisciplina(id) {
             carregarDisciplinasSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('disciplinasMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('disciplinasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar disciplina:', error);
@@ -481,7 +488,7 @@ async function criarMatricula() {
             document.getElementById('matDisciplina').value = '';
             carregarMatriculas();
         } else {
-            mostrarMensagem('matriculasMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('matriculasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar matrícula:', error);
@@ -509,7 +516,7 @@ async function carregarMatriculas() {
                 </div>
                 <p>👨‍🎓 Estudante: ${esc(m.estudante?.nome || 'N/A')}</p>
                 <p>📖 Disciplina: ${esc(m.disciplina?.nome || 'N/A')}</p>
-                <p>📅 Data: ${new Date(m.data_matricula).toLocaleDateString('pt-BR')}</p>
+                <p>📅 Data: ${new Date(m.data_matricula + 'Z').toLocaleDateString('pt-BR')}</p>
                 <div class="button-group">
                     <button class="btn-secondary" onclick='editarMatricula(${m.id}, ${m.estudante_id}, ${m.disciplina_id})'>Editar</button>
                     <button class="btn-danger" onclick="deletarMatricula(${m.id})">Deletar</button>
@@ -570,7 +577,7 @@ async function deletarMatricula(id) {
             carregarMatriculas();
         } else {
             const data = await res.json();
-            mostrarMensagem('matriculasMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('matriculasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar matrícula:', error);
@@ -589,10 +596,14 @@ function fecharModal() {
 async function salvarEdicao() {
     if (!edicaoAtual) return;
 
+    // Guarda antes, porque fecharModal() zera edicaoAtual
+    const { tipo, id } = edicaoAtual;
+    const plural = tipo === 'professor' ? 'professores' : `${tipo}s`;
+
     try {
         let dados;
 
-        if (edicaoAtual.tipo === 'estudante') {
+        if (tipo === 'estudante') {
             dados = {
                 nome: document.getElementById('editNome').value,
                 email: document.getElementById('editEmail').value,
@@ -601,22 +612,22 @@ async function salvarEdicao() {
                     endereco: document.getElementById('editEndereco').value || null
                 }
             };
-        } else if (edicaoAtual.tipo === 'professor') {
+        } else if (tipo === 'professor') {
             dados = { nome: document.getElementById('editNome').value };
-        } else if (edicaoAtual.tipo === 'disciplina') {
+        } else if (tipo === 'disciplina') {
             dados = {
                 nome: document.getElementById('editNome').value,
                 descricao: document.getElementById('editDescricao').value || null,
                 professor_id: parseInt(document.getElementById('editProfessor').value)
             };
-        } else if (edicaoAtual.tipo === 'matricula') {
+        } else if (tipo === 'matricula') {
             dados = {
                 estudante_id: parseInt(document.getElementById('editEstudante').value),
                 disciplina_id: parseInt(document.getElementById('editDisciplina').value)
             };
         }
 
-        const endpoint = `${API_URL}/${edicaoAtual.tipo}s/${edicaoAtual.id}`;
+        const endpoint = `${API_URL}/${plural}/${id}`;
         const res = await fetch(endpoint, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -625,28 +636,28 @@ async function salvarEdicao() {
 
         const responseData = await res.json();
         if (res.ok) {
-            mostrarMensagem(`${edicaoAtual.tipo}sMsg`, '✅ Alterado com sucesso!', 'success');
+            mostrarMensagem(`${plural}Msg`, '✅ Alterado com sucesso!', 'success');
             fecharModal();
             
             // Recarregar dados apropriados
-            if (edicaoAtual.tipo === 'estudante') {
+            if (tipo === 'estudante') {
                 carregarEstudantes();
                 carregarEstudantesSelect();
-            } else if (edicaoAtual.tipo === 'professor') {
+            } else if (tipo === 'professor') {
                 carregarProfessores();
                 carregarProfessoresSelect();
-            } else if (edicaoAtual.tipo === 'disciplina') {
+            } else if (tipo === 'disciplina') {
                 carregarDisciplinas();
                 carregarDisciplinasSelect();
-            } else if (edicaoAtual.tipo === 'matricula') {
+            } else if (tipo === 'matricula') {
                 carregarMatriculas();
             }
         } else {
-            mostrarMensagem(`${edicaoAtual.tipo}sMsg`, `❌ Erro: ${responseData.detail || 'Falha ao salvar'}`, 'error');
+            mostrarMensagem(`${plural}Msg`, `❌ Erro: ${textoErro(responseData.detail, 'Falha ao salvar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao salvar edição:', error);
-        mostrarMensagem(`${edicaoAtual.tipo}sMsg`, `❌ Erro: ${error.message}`, 'error');
+        mostrarMensagem(`${plural}Msg`, `❌ Erro: ${error.message}`, 'error');
     }
 }
 
