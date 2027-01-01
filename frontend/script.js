@@ -1,5 +1,17 @@
 const API_URL = 'http://localhost:8000';
 
+// Escapa o texto antes de inserir no HTML (evita XSS)
+function esc(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+// Prepara um texto para ser usado como argumento dentro de um onclick
+function arg(valor) {
+    return esc(JSON.stringify(valor ?? ''));
+}
+
 let edicaoAtual = null;
 
 // Verificar conexão com API ao carregar página
@@ -115,15 +127,15 @@ async function carregarEstudantes() {
         lista.innerHTML = estudantes.map(e => `
             <div class="item-card">
                 <div class="item-header">
-                    <strong>${e.nome}</strong>
+                    <strong>${esc(e.nome)}</strong>
                     <span class="badge">${e.id}</span>
                 </div>
-                <p>📧 ${e.email}</p>
+                <p>📧 ${esc(e.email)}</p>
                 ${e.perfil ? `
-                    <p>👤 Idade: ${e.perfil.idade || '-'} | Endereço: ${e.perfil.endereco || '-'}</p>
+                    <p>👤 Idade: ${esc(e.perfil.idade || '-')} | Endereço: ${esc(e.perfil.endereco || '-')}</p>
                 ` : ''}
                 <div class="button-group">
-                    <button class="btn-secondary" onclick='editarEstudante(${e.id}, "${e.nome}", "${e.email}", ${e.perfil?.idade || 'null'}, "${e.perfil?.endereco || ''}")'>Editar</button>
+                    <button class="btn-secondary" onclick='editarEstudante(${e.id}, ${arg(e.nome)}, ${arg(e.email)}, ${e.perfil?.idade || 'null'}, ${arg(e.perfil?.endereco || '')})'>Editar</button>
                     <button class="btn-danger" onclick="deletarEstudante(${e.id})">Deletar</button>
                 </div>
             </div>
@@ -140,19 +152,19 @@ function editarEstudante(id, nome, email, idade, endereco) {
     form.innerHTML = `
         <div class="form-group">
             <label>Nome</label>
-            <input type="text" id="editNome" value="${nome}">
+            <input type="text" id="editNome" value="${esc(nome)}">
         </div>
         <div class="form-group">
             <label>Email</label>
-            <input type="email" id="editEmail" value="${email}">
+            <input type="email" id="editEmail" value="${esc(email)}">
         </div>
         <div class="form-group">
             <label>Idade</label>
-            <input type="number" id="editIdade" value="${idade || ''}">
+            <input type="number" id="editIdade" value="${esc(idade || '')}">
         </div>
         <div class="form-group">
             <label>Endereço</label>
-            <input type="text" id="editEndereco" value="${endereco || ''}">
+            <input type="text" id="editEndereco" value="${esc(endereco || '')}">
         </div>
     `;
     document.getElementById('editModal').style.display = 'flex';
@@ -185,7 +197,7 @@ async function carregarEstudantesSelect() {
         const estudantes = await res.json();
         const select = document.getElementById('matEstudante');
         select.innerHTML = '<option value="">Selecione um estudante</option>' + 
-            estudantes.map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
+            estudantes.map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join('');
     } catch (error) {
         console.error('Erro ao carregar estudantes para select:', error);
     }
@@ -240,11 +252,11 @@ async function carregarProfessores() {
         lista.innerHTML = professores.map(p => `
             <div class="item-card">
                 <div class="item-header">
-                    <strong>${p.nome}</strong>
+                    <strong>${esc(p.nome)}</strong>
                     <span class="badge">${p.id}</span>
                 </div>
                 <div class="button-group">
-                    <button class="btn-secondary" onclick='editarProfessor(${p.id}, "${p.nome}")'>Editar</button>
+                    <button class="btn-secondary" onclick='editarProfessor(${p.id}, ${arg(p.nome)})'>Editar</button>
                     <button class="btn-danger" onclick="deletarProfessor(${p.id})">Deletar</button>
                 </div>
             </div>
@@ -261,7 +273,7 @@ function editarProfessor(id, nome) {
     form.innerHTML = `
         <div class="form-group">
             <label>Nome</label>
-            <input type="text" id="editNome" value="${nome}">
+            <input type="text" id="editNome" value="${esc(nome)}">
         </div>
     `;
     document.getElementById('editModal').style.display = 'flex';
@@ -294,7 +306,7 @@ async function carregarProfessoresSelect() {
         const professores = await res.json();
         const select = document.getElementById('discProfessor');
         select.innerHTML = '<option value="">Selecione um professor</option>' + 
-            professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+            professores.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('');
     } catch (error) {
         console.error('Erro ao carregar professores para select:', error);
     }
@@ -357,13 +369,13 @@ async function carregarDisciplinas() {
         lista.innerHTML = disciplinas.map(d => `
             <div class="item-card">
                 <div class="item-header">
-                    <strong>${d.nome}</strong>
+                    <strong>${esc(d.nome)}</strong>
                     <span class="badge">${d.id}</span>
                 </div>
-                <p>${d.descricao || '-'}</p>
-                <p>👨‍🏫 Professor: ${d.professor?.nome || 'N/A'}</p>
+                <p>${esc(d.descricao || '-')}</p>
+                <p>👨‍🏫 Professor: ${esc(d.professor?.nome || 'N/A')}</p>
                 <div class="button-group">
-                    <button class="btn-secondary" onclick='editarDisciplina(${d.id}, "${d.nome}", "${d.descricao || ''}", ${d.professor_id})'>Editar</button>
+                    <button class="btn-secondary" onclick='editarDisciplina(${d.id}, ${arg(d.nome)}, ${arg(d.descricao || '')}, ${d.professor_id})'>Editar</button>
                     <button class="btn-danger" onclick="deletarDisciplina(${d.id})">Deletar</button>
                 </div>
             </div>
@@ -380,11 +392,11 @@ function editarDisciplina(id, nome, descricao, professorId) {
     form.innerHTML = `
         <div class="form-group">
             <label>Nome</label>
-            <input type="text" id="editNome" value="${nome}">
+            <input type="text" id="editNome" value="${esc(nome)}">
         </div>
         <div class="form-group">
             <label>Descrição</label>
-            <textarea id="editDescricao" rows="3">${descricao}</textarea>
+            <textarea id="editDescricao" rows="3">${esc(descricao)}</textarea>
         </div>
         <div class="form-group">
             <label>Professor</label>
@@ -400,7 +412,7 @@ function editarDisciplina(id, nome, descricao, professorId) {
         .then(profs => {
             const select = document.getElementById('editProfessor');
             select.innerHTML = profs.map(p => 
-                `<option value="${p.id}" ${p.id === professorId ? 'selected' : ''}>${p.nome}</option>`
+                `<option value="${p.id}" ${p.id === professorId ? 'selected' : ''}>${esc(p.nome)}</option>`
             ).join('');
         });
     
@@ -434,7 +446,7 @@ async function carregarDisciplinasSelect() {
         const disciplinas = await res.json();
         const select = document.getElementById('matDisciplina');
         select.innerHTML = '<option value="">Selecione uma disciplina</option>' + 
-            disciplinas.map(d => `<option value="${d.id}">${d.nome}</option>`).join('');
+            disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join('');
     } catch (error) {
         console.error('Erro ao carregar disciplinas para select:', error);
     }
@@ -495,8 +507,8 @@ async function carregarMatriculas() {
                 <div class="item-header">
                     <strong>Matrícula ${m.id}</strong>
                 </div>
-                <p>👨‍🎓 Estudante: ${m.estudante?.nome || 'N/A'}</p>
-                <p>📖 Disciplina: ${m.disciplina?.nome || 'N/A'}</p>
+                <p>👨‍🎓 Estudante: ${esc(m.estudante?.nome || 'N/A')}</p>
+                <p>📖 Disciplina: ${esc(m.disciplina?.nome || 'N/A')}</p>
                 <p>📅 Data: ${new Date(m.data_matricula).toLocaleDateString('pt-BR')}</p>
                 <div class="button-group">
                     <button class="btn-secondary" onclick='editarMatricula(${m.id}, ${m.estudante_id}, ${m.disciplina_id})'>Editar</button>
@@ -537,11 +549,11 @@ function editarMatricula(id, estudanteId, disciplinaId) {
         const selectDisciplina = document.getElementById('editDisciplina');
         
         selectEstudante.innerHTML = estudantes.map(e => 
-            `<option value="${e.id}" ${e.id === estudanteId ? 'selected' : ''}>${e.nome}</option>`
+            `<option value="${e.id}" ${e.id === estudanteId ? 'selected' : ''}>${esc(e.nome)}</option>`
         ).join('');
         
         selectDisciplina.innerHTML = disciplinas.map(d => 
-            `<option value="${d.id}" ${d.id === disciplinaId ? 'selected' : ''}>${d.nome}</option>`
+            `<option value="${d.id}" ${d.id === disciplinaId ? 'selected' : ''}>${esc(d.nome)}</option>`
         ).join('');
     });
     

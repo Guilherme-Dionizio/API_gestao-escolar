@@ -19,7 +19,7 @@ class Estudante(Base):
         cascade="all, delete-orphan"
     )
 
-    matriculas = relationship("Matricula", back_populates="estudante")
+    matriculas = relationship("Matricula", back_populates="estudante", cascade="all, delete-orphan")
 
 
 # Modelo para Perfil do Estudante
@@ -44,7 +44,7 @@ class Disciplina(Base):
     descricao = Column(String)
     professor_id = Column(Integer, ForeignKey("professores.id"))
 
-    matriculas = relationship("Matricula", back_populates="disciplina")
+    matriculas = relationship("Matricula", back_populates="disciplina", cascade="all, delete-orphan")
 
     professor = relationship("Professor", back_populates="disciplinas")
 

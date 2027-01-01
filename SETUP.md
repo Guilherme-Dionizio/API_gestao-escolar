@@ -23,6 +23,7 @@ pip install fastapi sqlalchemy psycopg2-binary pydantic uvicorn email-validator
 Na pasta do projeto:
 
 ```bash
+cd backend
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -30,13 +31,12 @@ A API estará disponível em: `http://localhost:8000`
 
 ## Passo 4: Abrir o front-end
 
-Abra o arquivo `index.html` no navegador:
-- Windows: Clique duas vezes em `index.html`
-- Ou copie e cole no navegador: `file:///c:/Users/Guidi/dev/ex04 - projeto 7/index.html`
+Abra o arquivo `frontend/index.html` no navegador:
+- Windows: Clique duas vezes em `frontend/index.html`
 
 ## Verificar se está funcionando
 
-1. Abra o arquivo `index.html` no navegador
+1. Abra o arquivo `frontend/index.html` no navegador
 2. Abra o console (F12 → Console)
 3. Você deve ver: `"Iniciando aplicação..."` e `"URL da API: http://localhost:8000"`
 4. Tente criar um estudante
@@ -75,22 +75,16 @@ Se receber erro de conexão:
 ## Estrutura de Arquivos
 
 ```
-projeto 7/
-├── main.py              (API FastAPI)
-├── models.py            (Modelos SQLAlchemy)
-├── schemas.py           (Schemas Pydantic)
-├── database.py          (Configuração do banco)
-├── requirements.txt     (Dependências)
-├── index.html           (Interface web)
-├── styles.css           (Estilos)
-├── script.js            (Lógica JavaScript)
-└── SETUP.md             (Este arquivo)
+├── backend/          (main.py, models.py, schemas.py, database.py)
+├── frontend/         (index.html, styles.css, script.js)
+├── requirements.txt
+└── SETUP.md
 ```
 
 ## Troubleshooting
 
 ### Erro: "Erro de conexão"
-- A API não está rodando. Execute: `uvicorn main:app --reload`
+- A API não está rodando. Execute: `cd backend` e `uvicorn main:app --reload`
 - Verifique se a URL está correta no script.js
 
 ### Erro ao conectar ao banco de dados
