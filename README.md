@@ -74,3 +74,12 @@ Esta é uma API REST desenvolvida com FastAPI para gerenciar estudantes, profess
 - Uma disciplina pertence a um professor (N:1)
 - Uma disciplina pode ter múltiplas matrículas (1:N)
 - Uma matrícula relaciona um estudante a uma disciplina (N:N via tabela intermediária)
+
+## Testes
+
+Na raiz do projeto:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
