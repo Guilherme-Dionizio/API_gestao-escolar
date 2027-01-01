@@ -45,15 +45,16 @@ Esta é uma API REST desenvolvida com FastAPI para gerenciar estudantes, profess
 
 ## Como Executar
 
-1. Instale as dependências:
+1. Instale as dependências (na raiz do projeto):
    ```bash
    pip install -r requirements.txt
    ```
 
 2. Certifique-se de que o PostgreSQL está rodando e o banco `db_escola` existe
 
-3. Execute a aplicação:
+3. Execute a aplicação (defina `DATABASE_URL` se seu usuário ou senha forem diferentes de `postgres`):
    ```bash
+   cd backend
    uvicorn main:app --reload
    ```
 

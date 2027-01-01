@@ -4,8 +4,8 @@ from datetime import datetime
 
 # --- BASE (Campos comuns) ---
 class PerfilBase(BaseModel):
-    idade: int
-    endereco: str
+    idade: Optional[int] = None
+    endereco: Optional[str] = None
 
 class ProfessorBase(BaseModel):
     nome: str

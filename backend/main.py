@@ -146,12 +146,19 @@ def deletar_professor(professor_id: int, db: Session = Depends(get_db)):
 
 # === CRUD DISCIPLINAS ===
 
+# Retorna 404 se o professor informado não existir
+def validar_professor(db: Session, professor_id: int):
+    if db.get(models.Professor, professor_id) is None:
+        raise HTTPException(status_code=404, detail="Professor não encontrado")
+
 # Cria uma nova disciplina
 @app.post("/disciplinas/", response_model=schemas.Disciplina)
 def criar_disciplina(
     disciplina: schemas.DisciplinaCreate,
     db: Session = Depends(get_db)
 ):
+    validar_professor(db, disciplina.professor_id)
+
     db_disciplina = models.Disciplina(
         nome=disciplina.nome,
         descricao=disciplina.descricao,
@@ -186,6 +193,7 @@ def atualizar_disciplina(
     if disciplina_update.descricao is not None:
         disciplina.descricao = disciplina_update.descricao
     if disciplina_update.professor_id is not None:
+        validar_professor(db, disciplina_update.professor_id)
         disciplina.professor_id = disciplina_update.professor_id
     
     db.commit()
@@ -269,6 +277,16 @@ def atualizar_matricula(
             raise HTTPException(status_code=404, detail="Disciplina não encontrada")
         matricula.disciplina_id = matricula_update.disciplina_id
     
+    # Impede que a alteração gere uma matrícula duplicada
+    with db.no_autoflush:
+        duplicada = db.query(models.Matricula).filter(
+            models.Matricula.estudante_id == matricula.estudante_id,
+            models.Matricula.disciplina_id == matricula.disciplina_id,
+            models.Matricula.id != matricula.id
+        ).first()
+    if duplicada:
+        raise HTTPException(status_code=400, detail="Matrícula já existe")
+
     db.commit()
     db.refresh(matricula)
     return matricula
