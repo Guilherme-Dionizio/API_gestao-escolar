@@ -70,9 +70,9 @@ def atualizar_estudante(
         estudante.email = estudante_update.email
     if estudante_update.perfil:
         if estudante.perfil:
-            if estudante_update.perfil.idade is not None:
+            if "idade" in estudante_update.perfil.model_fields_set:
                 estudante.perfil.idade = estudante_update.perfil.idade
-            if estudante_update.perfil.endereco is not None:
+            if "endereco" in estudante_update.perfil.model_fields_set:
                 estudante.perfil.endereco = estudante_update.perfil.endereco
         else:
             estudante.perfil = models.Perfil(**estudante_update.perfil.dict())
@@ -190,7 +190,7 @@ def atualizar_disciplina(
     
     if disciplina_update.nome is not None:
         disciplina.nome = disciplina_update.nome
-    if disciplina_update.descricao is not None:
+    if "descricao" in disciplina_update.model_fields_set:
         disciplina.descricao = disciplina_update.descricao
     if disciplina_update.professor_id is not None:
         validar_professor(db, disciplina_update.professor_id)

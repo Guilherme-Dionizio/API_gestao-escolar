@@ -68,6 +68,7 @@ class Professor(ProfessorBase):
 
 class Disciplina(DisciplinaBase):
     id: int
+    professor_id: Optional[int] = None
     professor: Optional[Professor] # Mostra os dados do professor na disciplina
     class Config:
         from_attributes = True
@@ -83,6 +84,8 @@ class Estudante(BaseModel):
 class Matricula(BaseModel):
     id: int
     data_matricula: datetime
+    estudante_id: int
+    disciplina_id: int
     estudante: Estudante
     disciplina: Disciplina
     class Config:
