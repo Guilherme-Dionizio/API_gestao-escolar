@@ -84,9 +84,9 @@ class Estudante(BaseModel):
 class Matricula(BaseModel):
     id: int
     data_matricula: datetime
-    estudante_id: int
-    disciplina_id: int
-    estudante: Estudante
-    disciplina: Disciplina
+    estudante_id: Optional[int] = None
+    disciplina_id: Optional[int] = None
+    estudante: Optional[Estudante] = None
+    disciplina: Optional[Disciplina] = None
     class Config:
         from_attributes = True

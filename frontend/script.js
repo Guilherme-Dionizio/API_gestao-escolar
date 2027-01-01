@@ -7,6 +7,12 @@ function esc(valor) {
     }[c]));
 }
 
+// A API manda texto nos erros comuns e uma lista nos erros de validação
+function textoErro(detalhe, padrao) {
+    if (Array.isArray(detalhe)) return 'Dados inválidos, confira os campos';
+    return detalhe || padrao;
+}
+
 // Prepara um texto para ser usado como argumento dentro de um onclick
 function arg(valor) {
     return esc(JSON.stringify(valor ?? ''));
@@ -104,7 +110,7 @@ async function criarEstudante() {
             carregarEstudantes();
             carregarEstudantesSelect();
         } else {
-            mostrarMensagem('estudantesMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('estudantesMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar estudante:', error);
@@ -182,7 +188,7 @@ async function deletarEstudante(id) {
             carregarEstudantesSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('estudantesMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('estudantesMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar estudante:', error);
@@ -229,7 +235,7 @@ async function criarProfessor() {
             carregarProfessores();
             carregarProfessoresSelect();
         } else {
-            mostrarMensagem('professoresMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('professoresMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar professor:', error);
@@ -291,7 +297,7 @@ async function deletarProfessor(id) {
             carregarProfessoresSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('professoresMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('professoresMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar professor:', error);
@@ -346,7 +352,7 @@ async function criarDisciplina() {
             carregarDisciplinas();
             carregarDisciplinasSelect();
         } else {
-            mostrarMensagem('disciplinasMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('disciplinasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar disciplina:', error);
@@ -431,7 +437,7 @@ async function deletarDisciplina(id) {
             carregarDisciplinasSelect();
         } else {
             const data = await res.json();
-            mostrarMensagem('disciplinasMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('disciplinasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar disciplina:', error);
@@ -482,7 +488,7 @@ async function criarMatricula() {
             document.getElementById('matDisciplina').value = '';
             carregarMatriculas();
         } else {
-            mostrarMensagem('matriculasMsg', `❌ Erro: ${data.detail || 'Falha ao criar'}`, 'error');
+            mostrarMensagem('matriculasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao criar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao criar matrícula:', error);
@@ -571,7 +577,7 @@ async function deletarMatricula(id) {
             carregarMatriculas();
         } else {
             const data = await res.json();
-            mostrarMensagem('matriculasMsg', `❌ Erro: ${data.detail || 'Falha ao deletar'}`, 'error');
+            mostrarMensagem('matriculasMsg', `❌ Erro: ${textoErro(data.detail, 'Falha ao deletar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao deletar matrícula:', error);
@@ -647,7 +653,7 @@ async function salvarEdicao() {
                 carregarMatriculas();
             }
         } else {
-            mostrarMensagem(`${plural}Msg`, `❌ Erro: ${responseData.detail || 'Falha ao salvar'}`, 'error');
+            mostrarMensagem(`${plural}Msg`, `❌ Erro: ${textoErro(responseData.detail, 'Falha ao salvar')}`, 'error');
         }
     } catch (error) {
         console.error('Erro ao salvar edição:', error);
